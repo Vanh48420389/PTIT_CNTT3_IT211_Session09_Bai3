@@ -1,0 +1,6 @@
+ Phân tích: Tại sao Parameterized {} tối ưu hiệu năng hơn dùng dấu + trong Logging?
+
+1. **Tránh hao phí CPU và RAM vô ích (Đánh giá mức độ Log):** - Khi dùng dấu `+`: Java bắt buộc phải thực hiện phép cộng chuỗi (tạo ra chuỗi mới trong bộ nhớ) **trước khi** truyền vào hàm log. Giả sử bạn đang chạy ở môi trường Production (chỉ in log `ERROR`), nhưng bạn lại gọi `logger.debug("Data: " + data);`. Hệ thống vẫn mất công cộng chuỗi dù cuối cùng dòng log đó bị bỏ qua.
+    - Khi dùng Parameterized `{}`: Hàm log sẽ nhận vào chuỗi mẫu và các tham số rời rạc. Thư viện log (SLF4J) sẽ kiểm tra xem cấp độ log hiện tại có được phép in hay không. Nếu không, nó sẽ bỏ qua hoàn toàn. Việc ghép chuỗi chỉ xảy ra khi dòng log thực sự được ghi xuống.
+
+2. **Giảm áp lực cho Garbage Collector (Bộ thu gom rác):** Phép cộng chuỗi tạo ra nhiều object String trung gian trên Heap memory. Trong các hệ thống lớn xử lý hàng ngàn request mỗi giây, việc liên tục rác bộ nhớ bằng các chuỗi log không cần thiết sẽ làm hệ thống chậm đi do Garbage Collector phải hoạt động liên tục.
